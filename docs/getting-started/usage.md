@@ -2,7 +2,6 @@
 id: usage
 title: Usage
 description: Learn the basics of writing documentation with MDX.
-sidebar_position: 3
 ---
 
 # Usage
@@ -18,7 +17,6 @@ Create a new `.md` or `.mdx` file anywhere under `docs/`:
 id: overview
 title: My Feature — Overview
 description: What my feature does and why it exists.
-sidebar_position: 1
 ---
 
 # My Feature — Overview
@@ -37,10 +35,11 @@ Every doc page supports these frontmatter fields:
 | `id` | `string` | Unique page ID (used in sidebar config) |
 | `title` | `string` | Page title shown in `<title>` and `<h1>` |
 | `description` | `string` | Meta description for SEO |
-| `sidebar_position` | `number` | Order within the sidebar category |
-| `slug` | `string` | Custom URL path |
 | `hide_table_of_contents` | `boolean` | Hide the right TOC panel |
 | `last_update` | `object` | `{ date, author }` — override the last-updated info |
+
+Navigation order is defined in `sidebars.ts` (not in frontmatter). A page is only
+visible once it's registered in the sidebar.
 
 ## Using MDX components
 
@@ -51,11 +50,11 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
 <Tabs>
-  <TabItem value="npm" label="npm" default>
-    `npm install my-package`
+  <TabItem value="pnpm" label="pnpm" default>
+    `pnpm add my-package`
   </TabItem>
-  <TabItem value="yarn" label="yarn">
-    `yarn add my-package`
+  <TabItem value="npm" label="npm">
+    `npm install my-package`
   </TabItem>
 </Tabs>
 ```

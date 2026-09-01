@@ -2,7 +2,6 @@
 id: overview
 title: Customization Overview
 description: Learn how to customize and rebrand MyDocs.
-sidebar_position: 1
 ---
 
 # Customization
@@ -11,7 +10,7 @@ MyDocs is designed to be white-label from the ground up. All visual decisions ar
 
 ## Where to start
 
-All theming lives in one file: [`src/css/custom.css`](https://github.com/your-org/your-repo/blob/main/MyDocs/src/css/custom.css).
+All theming lives in one file: [`src/css/custom.css`](https://github.com/your-org/your-repo/blob/main/src/css/custom.css).
 
 The file is organized into sections:
 

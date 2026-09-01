@@ -1,0 +1,163 @@
+name: Version Docs
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TOGGLE — auto-version docs on release?
+#
+# Auto-versioning on release is currently DISABLED so a stable release can
+# never overwrite a frozen snapshot (the 1.x LTS default). Versions are
+# managed by hand (see README.md).
+#
+# To re-enable auto-versioning, un-comment the `release:` trigger below. The
+# rest of the workflow (the job `if:`, "Determine version", and the
+# `.docs-major` gate) already handles both the `release` and
+# `workflow_dispatch` paths, so no other change is needed.
+#
+# NOTE — the release path assumes tags look like `v1.1.0`. If your releases use
+# a different prefix (e.g. `myproject-v1.1.0`), update the two
+# `startsWith(..., 'refs/tags/...')` / `${GITHUB_REF_NAME#...}` references below.
+#
+# NOTE — single-version refresh: the workflow temporarily toggles
+# `includeCurrentVersion` / `lastVersion` in docusaurus.config.ts around the
+# `docs:version` call so it can regenerate the *only* version (see the
+# "Refresh rolling major snapshot" step). Those config lines are never
+# committed.
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  # release:
+  #   types: [published]
+  # Manual escape hatch: snapshot the current `docs/` into a major's folder on
+  # demand (used when a new major's docs are finished, or to fix a frozen major).
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Project version to snapshot the docs for (e.g. 2.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+# Serialize snapshot regeneration so concurrent releases can't race on
+# versions.json / version-labels.json.
+concurrency:
+  group: docs-versioning
+  cancel-in-progress: false
+
+jobs:
+  version-docs:
+    # release path: only the main project's stable releases version the docs
+    # (tags look like `v1.1.0`; prereleases are skipped).
+    # workflow_dispatch path: always runs — it is the explicit manual action.
+    if: >-
+      (github.event_name == 'release' &&
+       startsWith(github.ref, 'refs/tags/v') &&
+       !github.event.release.prerelease) ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # A PAT is required to push back to a protected `main` branch.
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Determine version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "::error::Invalid version '$VERSION'. Expected a semantic version like 1.1.0."
+            exit 1
+          fi
+          MAJOR="${VERSION%%.*}"
+          echo "label=$MAJOR.x" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
+
+      - name: Gate — skip if docs/ describes a different major
+        id: gate
+        run: |
+          # On the release path, only snapshot when the released major matches
+          # the major that `docs/` currently documents (`.docs-major`). This
+          # (a) lets a new major ship as stable before its docs exist, and
+          # (b) prevents an old-major release from overwriting a frozen snapshot
+          # with the new major's `docs/` content.
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            DOCS_MAJOR="$(cat .docs-major)"
+            if [ "${{ steps.version.outputs.major }}" != "$DOCS_MAJOR" ]; then
+              echo "Released major (${{ steps.version.outputs.major }}) != docs major ($DOCS_MAJOR) — skipping snapshot."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refresh rolling major snapshot
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          LABEL="${{ steps.version.outputs.label }}"
+          # Remove the existing snapshot so docs:version can recreate it
+          rm -rf "versioned_docs/version-$LABEL"
+          rm -f "versioned_sidebars/version-$LABEL-sidebars.json"
+          # Remove the label from versions.json (keep any other versions intact)
+          node -e "const fs=require('fs');const p='versions.json';const v=JSON.parse(fs.readFileSync(p,'utf8'));const i=v.indexOf('$LABEL');if(i>=0)v.splice(i,1);fs.writeFileSync(p,JSON.stringify(v,null,2)+'\n');"
+
+          # `docs:version` needs a loadable config. Removing the target can leave
+          # versions.json empty (single-version refresh), which fails while
+          # includeCurrentVersion: false. Temporarily include the current docs/
+          # and point lastVersion at it, then restore. These two config lines are
+          # never committed — only the generated files below are staged.
+          sed -i 's/includeCurrentVersion: false/includeCurrentVersion: true/' docusaurus.config.ts
+          sed -i "s/lastVersion: DEFAULT_VERSION/lastVersion: 'current'/" docusaurus.config.ts
+          pnpm docusaurus docs:version "$LABEL"
+          sed -i 's/includeCurrentVersion: true/includeCurrentVersion: false/' docusaurus.config.ts
+          sed -i "s/lastVersion: 'current'/lastVersion: DEFAULT_VERSION/" docusaurus.config.ts
+
+      - name: Update displayed version label
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          node -e "const fs=require('fs');const p='version-labels.json';const labels=JSON.parse(fs.readFileSync(p,'utf8'));labels['${{ steps.version.outputs.label }}']={label:'${{ steps.version.outputs.version }}',banner:'none'};fs.writeFileSync(p,JSON.stringify(labels,null,2)+'\n');"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add versioned_docs versioned_sidebars versions.json version-labels.json
+          if git diff --cached --quiet; then
+            echo "No docs changes; nothing to commit."
+          else
+            git commit -m "docs: version ${{ steps.version.outputs.version }}"
+            # The workflow checks out the tag (detached HEAD). Rebase the
+            # generated-files commit onto the latest main tip so the push is
+            # always a fast-forward, even if main moved after tagging.
+            git fetch origin main
+            if ! git rebase origin/main; then
+              echo "::error::Rebase onto origin/main failed — versions.json or version-labels.json were modified on main since this release was tagged. Resolve manually and re-run."
+              git rebase --abort
+              exit 1
+            fi
+            git push origin HEAD:main
+          fi

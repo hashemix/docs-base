@@ -2,7 +2,6 @@
 id: custom-theme
 title: Creating a Custom Theme
 description: Learn how to create a fully custom theme for your docs.
-sidebar_position: 2
 ---
 
 # Creating a Custom Theme

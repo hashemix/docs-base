@@ -19,7 +19,7 @@ Your primary goal is to seamlessly transform this generic template into a custom
 - This template relies entirely on a heavily customized CSS variable system (`:root`).
 - **AI Task:** To rebrand the site, DO NOT write inline styles or generic CSS rules. Instead, locate the `--ifm-color-primary` variables at the top of `src/css/custom.css` and update the base color and its shade variants.
 - Ensure you also update the dark mode variants located under the `[data-theme='dark']` block.
-- Typography is set to IBM Plex Sans/Mono via `@import` at the top of the CSS file. Change the Google Font import and the `--ifm-font-family-base` variable if a different font is requested.
+- Typography uses the system UI stack for body text and IBM Plex Mono (imported at the top of the CSS file) for code. Change the `--ifm-font-family-base` / `--ifm-font-family-monospace` variables if different fonts are requested.
 
 ### 3. Content Management (`docs/` and `sidebars.ts`)
 - The `docs/` directory contains sample boilerplate pages.
@@ -27,9 +27,9 @@ Your primary goal is to seamlessly transform this generic template into a custom
 - Always ensure `sidebars.ts` is updated to match any new file structures you create. The sidebar uses a nested structure mimicking MUI's sidebar.
 
 ### 4. Versioning (`versioned_docs/`)
-- This template has versioning enabled by default (e.g., `1.0.0`).
-- **AI Task:** If you create new documentation pages, write them in the `docs/` directory (which serves as the "Next" / Current working version). 
-- To snapshot a new version, use `npm run docusaurus docs:version <version-number>`.
+- Docs live in `docs/` (the working version that snapshots are cut from). Each major version keeps a single rolling snapshot under `versioned_docs/version-{major}.x/`.
+- **AI Task:** Write new documentation pages in the `docs/` directory (the latest working version).
+- To snapshot/refresh a major version, use `pnpm docusaurus docs:version <major>.x` (automated via `.github/workflows/docs-version.yml`).
 
 ### 5. Custom Components (`src/components/`, `src/theme/`)
 - Docusaurus component swizzling has already been applied where necessary (e.g., if custom navbars or badges exist).

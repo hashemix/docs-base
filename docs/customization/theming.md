@@ -2,7 +2,6 @@
 id: theming
 title: Theming
 description: Change colors, fonts, and spacing to match your brand.
-sidebar_position: 2
 ---
 
 # Theming

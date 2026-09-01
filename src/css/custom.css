@@ -1,5 +1,5 @@
 /**
- * MyDocs — MUI-inspired white-label Docusaurus theme
+ * MyDocs - MUI-inspired white-label Docusaurus theme
  *
  * WHITE-LABEL: To retheme, change the values in the :root block below.
  * All colors, fonts, and spacing derive from these CSS variables.
@@ -20,7 +20,7 @@
   --ifm-color-primary-lightest: #5aa6f0;
 
   /* ── Typography ── */
-  --ifm-font-family-base: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont,
+  --ifm-font-family-base: '-apple-system', 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', -apple-system, 'system-ui', 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --ifm-font-family-monospace: 'IBM Plex Mono', 'SFMono-Regular', Menlo,
     Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
@@ -32,7 +32,7 @@
 
   /* ── Layout ── */
   --ifm-navbar-height: 57px;
-  --doc-sidebar-width: 240px !important;
+  --doc-sidebar-width: 280px !important;
   --ifm-container-width-xl: 1400px;
   --content-max-width: 860px;
 
@@ -58,9 +58,9 @@
   /* ── Code blocks ── */
   --ifm-code-background: #f3f4f6;
   --ifm-code-border-radius: 6px;
-  --ifm-code-font-size: 87.5%;
+  --ifm-code-font-size: 0.95rem;
   --code-block-bg: #1e2027;
-  --code-block-border-radius: 10px;
+  --code-block-border-radius: 5px;
 
   /* ── TOC ── */
   --ifm-toc-border-color: rgba(0, 0, 0, 0.08);
@@ -167,9 +167,13 @@ body {
 }
 
 .navbar__logo {
-  height: 28px;
+  height: 40px;
   width: auto;
   margin-right: 6px;
+}
+
+.navbar__logo img{
+  border-radius: 0.25rem;
 }
 
 .navbar__title {
@@ -217,6 +221,29 @@ body {
   opacity: 1;
 }
 
+/* Beta / report-issue badge */
+.navbar-beta-badge {
+  color: #8a5a00;
+  background: rgba(255, 193, 7, 0.15);
+  border: 1px solid rgba(255, 193, 7, 0.5);
+}
+
+.navbar-beta-badge:hover {
+  background: rgba(255, 193, 7, 0.25);
+  color: #6b4500;
+}
+
+[data-theme='dark'] .navbar-beta-badge {
+  color: #ffd54f;
+  background: rgba(255, 193, 7, 0.1);
+  border-color: rgba(255, 193, 7, 0.35);
+}
+
+[data-theme='dark'] .navbar-beta-badge:hover {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffe082;
+}
+
 /* Version dropdown */
 .navbar__item.dropdown {
   font-size: 0.8125rem;
@@ -250,9 +277,9 @@ body {
 
 /* Category headers (section titles) */
 .theme-doc-sidebar-item-category .menu__list-item-collapsible {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: 0.9rem;
+  font-weight: bold;
+  /*text-transform: uppercase;*/
   letter-spacing: 0.08em;
   color: var(--sidebar-category-color);
   padding: 8px 16px 4px;
@@ -275,8 +302,8 @@ body {
 
 /* Menu links */
 .menu__link {
-  font-size: 0.875rem;
-  font-weight: 400;
+    font-size: 0.9rem;
+  font-weight: 600;
   color: var(--ifm-navbar-link-color);
   border-radius: 6px;
   padding: 5px 12px;
@@ -291,12 +318,12 @@ body {
   text-decoration: none;
 }
 
-/* Active sidebar item — pill style */
+/* Active sidebar item - pill style */
 .menu__link--active,
 .menu__link--active:hover {
   background: var(--sidebar-item-active-bg);
   color: var(--sidebar-item-active-color);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 /* Nested sub-items */
@@ -309,6 +336,7 @@ body {
 .menu__list .menu__list .menu__link {
   font-size: 0.8125rem;
   padding: 4px 12px;
+  font-weight: 400;
 }
 
 /* Collapse arrow */
@@ -458,7 +486,7 @@ code {
   background: var(--ifm-code-background);
   border: 1px solid var(--ifm-hr-border-color);
   border-radius: 5px;
-  padding: 1px 6px;
+  /*padding: 1px 6px;*/
   color: var(--content-text-color);
 }
 
@@ -473,7 +501,7 @@ code {
 div[class*='codeBlockContainer'] {
   border-radius: var(--code-block-border-radius);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+  /*box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);*/
 }
 
 /* Language/file label above code block */
@@ -483,9 +511,9 @@ div[class*='codeBlockTitle'] {
   font-weight: 500;
   letter-spacing: 0.02em;
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.06);
+  /*background: rgba(255, 255, 255, 0.06);*/
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.6);
+  /*color: rgb(68 68 68 / 47%)*/
 }
 
 /* Copy button */
@@ -509,7 +537,7 @@ div[class*='codeBlockContent'] button[class*='copyButton']:hover {
   color: #fff;
 }
 
-/* Code block — tab switcher (npm / yarn / pnpm) */
+/* Code block - tab switcher (npm / yarn / pnpm) */
 .tabs__item {
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.8125rem;
@@ -725,7 +753,7 @@ td {
     var(--ifm-color-primary) 100%
   );
   color: #fff;
-  padding: 80px 40px;
+  padding: 2.5rem 2rem 4rem;
   text-align: center;
 }
 
@@ -821,6 +849,22 @@ td {
   .card-grid {
     grid-template-columns: 1fr 1fr;
   }
+
+  /* Keep the beta badge visible on mobile: the search bar is absolutely
+     positioned at the right edge, so center the badge to avoid overlap.
+     Show the full label on two lines; the ☰ menu still has it too. */
+  .navbar__item.navbar-beta-badge {
+    display: block !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: pre-line;
+  }
 }
 
 @media (max-width: 600px) {
@@ -832,4 +876,24 @@ td {
 /* ─── DOCUSAURUS SEARCH LOCAL OVERRIDES ─────────────────────────────────────── */
 .searchBar_node_modules-\@easyops-cn-docusaurus-search-local-dist-client-client-theme-SearchBar-index-module {
   margin-right: 8px;
+}
+
+
+.code-block-added-line {
+  background-color: rgba(46, 200, 67, 0.2);
+  border-left: 3px solid #2ed043;
+      /*border-top: solid 1px #00a700;
+      border-bottom: solid 1px #00a700;
+      border-right: solid 1px #00a700;*/
+  display: block;
+  margin: 0 calc(-1 * var(--ifm-pre-padding));
+  padding: 0 var(--ifm-pre-padding);
+}
+
+.code-block-removed-line {
+  background-color: rgba(248, 81, 73, 0.2);
+  border-left: 3px solid #f85149;
+  display: block;
+  margin: 0 calc(-1 * var(--ifm-pre-padding));
+  padding: 0 var(--ifm-pre-padding);
 }

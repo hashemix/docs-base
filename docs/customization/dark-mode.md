@@ -2,7 +2,6 @@
 id: dark-mode
 title: Dark Mode
 description: Customize the dark mode appearance.
-sidebar_position: 3
 ---
 
 # Dark Mode

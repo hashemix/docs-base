@@ -2,7 +2,6 @@
 id: configuration
 title: Configuration
 description: All docusaurus.config.ts options explained.
-sidebar_position: 2
 ---
 
 # Configuration
@@ -21,24 +20,29 @@ The `SITE_CONFIG` object at the top of `docusaurus.config.ts` is the white-label
 | `projectName` | `string` | GitHub repository name |
 | `githubUrl` | `string` | Full GitHub URL shown in the navbar |
 | `editUrlBase` | `string` | Base URL for "Edit this page" links |
-| `currentVersion` | `string` | The "Next" version label (e.g. `1.0.0`) |
+| `umamiWebsiteId` | `string` | Umami website ID (empty = analytics disabled) |
 
 ## Versioning
 
 ```ts
+const DEFAULT_VERSION = '1.x'; // served at /docs (the LTS line)
+
 docs: {
-  lastVersion: 'current',      // which version is shown at /docs (no prefix)
-  versions: {
-    current: {
-      label: '1.0.0 (Next)',   // label in version dropdown
-      path: 'next',            // URL path prefix for this version
-      badge: true,             // show a "Next" badge
-    },
-  },
+  lastVersion: DEFAULT_VERSION,
+  includeCurrentVersion: false, // hide the in-progress docs/ folder
+  versions: versionLabelsWithLatest, // built from versions.json + version-labels.json
 },
 ```
 
-When you run `npm run docusaurus docs:version X.Y.Z`, a new entry is added to `versions.json` and a snapshot is created in `versioned_docs/`.
+Versions are managed through three files — see [README.md](https://github.com/your-org/your-repo/blob/main/README.md):
+
+| File | Purpose |
+|---|---|
+| `versions.json` | Which snapshots exist; first entry = "latest" |
+| `version-labels.json` | The label shown for each snapshot in the dropdown |
+| `.docs-major` | The major that `docs/` currently describes |
+
+Run `pnpm docusaurus docs:version 1.x` (or the `Version Docs` workflow) to snapshot the current `docs/` into `versioned_docs/version-1.x/`.
 
 ## Announcement bar
 
@@ -46,8 +50,8 @@ Uncomment this block in `themeConfig` to enable:
 
 ```ts
 announcementBar: {
-  id: 'announcement-v2',
-  content: '🚀 v2.0 is out! <a href="/docs/migration">See what\'s new →</a>',
+  id: 'announcement-v1',
+  content: '🚀 v1.0.0 is out! <a href="/docs/migration/overview">See what\'s new →</a>',
   backgroundColor: 'var(--ifm-color-primary)',
   textColor: '#ffffff',
   isCloseable: true,
@@ -68,3 +72,8 @@ algolia: {
   indexName: 'YOUR_INDEX_NAME',
 },
 ```
+
+## Analytics
+
+The template ships with Umami analytics wired in, disabled by default. Set
+`umamiWebsiteId` in `SITE_CONFIG` to enable it for production builds.

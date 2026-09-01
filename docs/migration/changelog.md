@@ -2,7 +2,6 @@
 id: changelog
 title: Changelog
 description: A log of all notable changes to the project.
-sidebar_position: 2
 ---
 
 # Changelog

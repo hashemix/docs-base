@@ -12,7 +12,7 @@ This guide explains how to fork this template and configure it for your own proj
 - [ ] Replace `static/img/favicon.svg`
 - [ ] Clear out the sample content in `docs/` and write your own
 - [ ] Update the sidebar in `sidebars.ts`
-- [ ] Create your first version snapshot
+- [ ] Create your first version snapshot (see §6)
 
 ---
 
@@ -25,13 +25,17 @@ const SITE_CONFIG = {
   title: 'MyDocs',           // ← Your project name
   tagline: 'Beautiful...',   // ← Your tagline
   url: 'https://...',        // ← Your production URL
+  baseUrl: '/',              // ← usually '/' (or '/repo/' for GitHub Pages project sites)
   organizationName: '...',   // ← GitHub org/username
   projectName: '...',        // ← GitHub repo name
   githubUrl: 'https://...',  // ← GitHub repo URL
   editUrlBase: 'https://...',// ← "Edit this page" base URL
-  currentVersion: '1.0.0',  // ← Your current version
+  umamiWebsiteId: '',        // ← Umami website ID (empty = analytics disabled)
 };
 ```
+
+The `DEFAULT_VERSION` constant just below it controls which version is served at
+`/docs` (the LTS line). See §6 for the full versioning model.
 
 ---
 
@@ -60,21 +64,25 @@ Replace these files:
 
 | File | Purpose |
 |---|---|
-| `static/img/logo.svg` | Navbar logo (light mode) |
+| `static/img/logo.svg` | Navbar + homepage hero logo (light mode) |
 | `static/img/logo-dark.svg` | Navbar logo (dark mode) |
 | `static/img/favicon.svg` | Browser tab icon |
+| `static/img/docusaurus-social-card.jpg` | OpenGraph/social share image |
 
 ---
 
 ## 4. Change the font
 
-In `src/css/custom.css`:
+The base font is the system UI stack (no network font needed); the monospace font
+is IBM Plex Mono, imported at the top of `src/css/custom.css`.
+
+To use a custom font:
 
 ```css
 /* 1. Import your font */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* 2. Set the font variable */
+/* 2. Set the font variables */
 :root {
   --ifm-font-family-base: 'Inter', sans-serif;
   --ifm-font-family-monospace: 'Fira Code', monospace;
@@ -89,60 +97,108 @@ In `docusaurus.config.ts`, find and uncomment the `announcementBar` block:
 
 ```ts
 announcementBar: {
-  id: 'announcement-v2',
-  content: '🚀 v2.0 is out! <a href="/docs/migration">See what\'s new →</a>',
+  id: 'announcement-v1',
+  content: '🚀 v1.0.0 is out! <a href="/docs/migration/overview">See what\'s new →</a>',
   backgroundColor: 'var(--ifm-color-primary)',
   textColor: '#ffffff',
   isCloseable: true,
 },
 ```
 
+A commented-out "docs in beta" navbar badge is also available in the `navbar.items`
+list — uncomment and repoint it to enable.
+
 ---
 
-## 6. Set up versioning
+## 6. Versioning
 
-### Release a new version
+This template uses a **default-vs-latest** model built around a single rolling
+snapshot per major line (`1.x`, `2.x`, …):
 
-When you're ready to cut a release:
+| File | Purpose |
+|---|---|
+| `docs/` | In-progress docs ("current"), hidden from the site — the source for snapshots |
+| `versioned_docs/version-{major}.x/` | Frozen snapshot served at `/docs/{major}.x/` |
+| `versions.json` | Which snapshots exist; first entry = "latest" |
+| `version-labels.json` | The label each snapshot shows in the version dropdown |
+| `.docs-major` | The major that `docs/` currently describes (informational) |
+| `DEFAULT_VERSION` (in `docusaurus.config.ts`) | Which snapshot is served at `/docs` |
+
+### Cut a new version
 
 ```bash
-cd MyDocs
-npm run docusaurus docs:version 2.0.0
+pnpm docusaurus docs:version 1.x
 ```
 
 This:
-- Copies `docs/` → `versioned_docs/version-2.0.0/`
-- Copies `sidebars.ts` → `versioned_sidebars/version-2.0.0-sidebars.json`
-- Adds `2.0.0` to `versions.json`
+- Copies `docs/` → `versioned_docs/version-1.x/`
+- Copies `sidebars.ts` → `versioned_sidebars/version-1.x-sidebars.json`
+- Adds `1.x` to `versions.json`
 
-The navbar version dropdown automatically shows the new version.
+Then set the dropdown label in `version-labels.json`:
 
-### Configure version labels
-
-In `docusaurus.config.ts`, add entries to the `versions` map:
-
-```ts
-versions: {
-  current: {
-    label: '3.0.0 (Next)',
-    path: 'next',
-  },
-  '2.0.0': {
-    label: '2.0.0',
-    path: '2.0.0',
-    banner: 'none',
-  },
-  '1.0.0': {
-    label: '1.0.0',
-    path: '1.0.0',
-    banner: 'unmaintained',  // shows a banner warning
-  },
-},
+```json
+{ "1.x": { "label": "1.0.0", "banner": "none" } }
 ```
+
+### Refresh an existing snapshot
+
+Because snapshots are rolling (always `{major}.x`), refreshing one means deleting
+it and recreating it. The `.github/workflows/docs-version.yml` workflow does this
+for you (run it via `workflow_dispatch`), or do it locally:
+
+```bash
+rm -rf versioned_docs/version-1.x versioned_sidebars/version-1.x-sidebars.json
+node -e "const fs=require('fs');const v=JSON.parse(fs.readFileSync('versions.json'));const i=v.indexOf('1.x');if(i>=0)v.splice(i,1);fs.writeFileSync('versions.json',JSON.stringify(v,null,2)+'\n');"
+# flip the config so docs:version can load with an empty versions.json
+sed -i '' -e 's/includeCurrentVersion: false/includeCurrentVersion: true/' \
+          -e "s/lastVersion: DEFAULT_VERSION/lastVersion: 'current'/" docusaurus.config.ts
+pnpm docusaurus docs:version 1.x
+# restore the config
+sed -i '' -e 's/includeCurrentVersion: true/includeCurrentVersion: false/' \
+          -e "s/lastVersion: 'current'/lastVersion: DEFAULT_VERSION/" docusaurus.config.ts
+```
+
+> The config flip is needed when `1.x` is your *only* version — removing it
+> empties `versions.json`, which `docs:version` can't load while
+> `includeCurrentVersion: false`. The workflow handles this automatically; with
+> two or more majors you can omit the flip lines.
+
+### Add a new major
+
+1. Rewrite `docs/` to describe the new major and update `.docs-major`.
+2. Trigger `Version Docs` (`workflow_dispatch`) with e.g. `2.0.0` — it snapshots
+   `docs/` into `version-2.x/` and sets its label.
+3. If the new major should become the default, set `DEFAULT_VERSION` in
+   `docusaurus.config.ts`.
+
+The first entry of `versions.json` is shown as `(latest)` in the dropdown, while
+`DEFAULT_VERSION` remains the `/docs` landing version — so an LTS line can stay
+pinned even after a newer major ships.
+
+### Auto-versioning on release
+
+Disabled by default (see the toggle at the top of `.github/workflows/docs-version.yml`).
+Un-comment the `release:` trigger and set your release tag prefix to enable it.
 
 ---
 
-## 7. Switch to Algolia search (optional)
+## 7. Analytics (Umami, optional)
+
+The template ships with [Umami](https://umami.is/) tracking wired in, disabled by
+default. Set `umamiWebsiteId` in `SITE_CONFIG` to enable it for production builds.
+
+```ts
+umamiWebsiteId: '00000000-0000-0000-0000-000000000000',
+```
+
+The tracker is injected via `headTags` in `docusaurus.config.ts`, and
+`src/theme/Root/index.tsx` instruments search queries, code-block copy buttons,
+and outbound links. No further changes are needed.
+
+---
+
+## 8. Switch to Algolia search (optional)
 
 The template ships with local search. To upgrade to Algolia DocSearch:
 
@@ -162,7 +218,7 @@ algolia: {
 
 ---
 
-## 8. Managing Content
+## 9. Managing Content
 
 ### Creating a new page
 
@@ -170,7 +226,6 @@ algolia: {
 2. Add the required frontmatter at the top of the file:
    ```mdx
    ---
-   id: my-new-page
    title: My New Page
    description: This is my new page.
    ---
@@ -179,8 +234,6 @@ algolia: {
 3. Open `sidebars.ts` and add the new file's path (relative to the `docs/` folder) to the desired sidebar section. For example: `'my-new-page'`.
 
 ### Creating a new category and sub-pages
-
-To create a new category in the sidebar that groups multiple pages together:
 
 1. Organize your `.md` files in a new subfolder, for example `docs/advanced-topics/`.
 2. Open `sidebars.ts` and add a new category object to `mainSidebar`:
@@ -200,23 +253,23 @@ To create a new category in the sidebar that groups multiple pages together:
 
 ### Hiding the Table of Contents (TOC)
 
-If you have a landing page or a page that doesn't need the right-side Table of Contents, simply add `hide_table_of_contents: true` to the page's frontmatter:
+Add `hide_table_of_contents: true` to the page's frontmatter:
 
 ```mdx
 ---
-id: overview
 title: Overview
+description: ...
 hide_table_of_contents: true
 ---
 ```
 
 ---
 
-## 9. Advanced Visual Customization
+## 10. Advanced Visual Customization
 
 ### Changing collapsible icons
 
-By default, the sidebar uses Docusaurus's default caret icons for collapsible categories. To customize them, edit the `.menu__caret` selector in `src/css/custom.css`. 
+By default, the sidebar uses Docusaurus's default caret icons for collapsible categories. To customize them, edit the `.menu__caret` selector in `src/css/custom.css`.
 
 For example, to use +/- icons instead of arrows:
 
@@ -260,16 +313,37 @@ You can change their background colors, borders, and icons by modifying `src/css
 
 ### Customizing the code blocks
 
-The code blocks in this template feature a dark background with an upper title bar and copy button. These are styled using the following CSS classes in `custom.css`:
+The code blocks feature syntax highlighting (oneLight/oneDark), a title bar, and a
+copy button. They are styled using the following CSS classes in `custom.css`:
 
 - `.prism-code` - The main code block container.
 - `div[class*='codeBlockTitle']` - The title bar showing the filename or language.
 - `div[class*='codeBlockContent'] button[class*='copyButton']` - The copy-to-clipboard button.
 
-To change the background color of the code block, simply update the CSS variable:
+To change the background color of the code block, update the CSS variable:
 
 ```css
 :root {
   --code-block-bg: #282a36; /* e.g., switch to Dracula background color */
 }
 ```
+
+### Diff / added / removed line highlighting
+
+Code blocks support magic comments for highlighting:
+
+````mdx
+```js
+// highlight-next-line
+const visible = true;
+// add-start
+const added = true;
+// add-end
+// delete-start
+const removed = false;
+// delete-end
+```
+````
+
+Green/red styling for added/removed lines is defined by `.code-block-added-line`
+and `.code-block-removed-line` in `src/css/custom.css`.

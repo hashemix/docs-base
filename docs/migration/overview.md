@@ -2,7 +2,6 @@
 id: overview
 title: Migration
 description: Guides for migrating between major versions.
-sidebar_position: 1
 ---
 
 # Migration

@@ -2,10 +2,10 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 
 const sidebars: SidebarsConfig = {
   mainSidebar: [
-    // ─── GETTING STARTED ────────────────────────────────────────────────────
+    // ─── GET STARTED ───────────────────────────────────────────────────────
     {
       type: 'category',
-      label: 'Getting started',
+      label: '📦 Get Started',
       collapsible: false,
       className: 'sidebar-section-title',
       items: [
@@ -18,7 +18,7 @@ const sidebars: SidebarsConfig = {
     // ─── COMPONENTS ─────────────────────────────────────────────────────────
     {
       type: 'category',
-      label: 'Components',
+      label: '🧩 Components',
       collapsible: true,
       collapsed: false,
       items: [
@@ -44,7 +44,7 @@ const sidebars: SidebarsConfig = {
     // ─── CUSTOMIZATION ──────────────────────────────────────────────────────
     {
       type: 'category',
-      label: 'Customization',
+      label: '🎨 Customization',
       collapsible: true,
       collapsed: true,
       items: [
@@ -56,7 +56,7 @@ const sidebars: SidebarsConfig = {
     // ─── HOW-TO GUIDES ──────────────────────────────────────────────────────
     {
       type: 'category',
-      label: 'How-to guides',
+      label: '📘 How-to guides',
       collapsible: true,
       collapsed: true,
       items: [
@@ -65,10 +65,21 @@ const sidebars: SidebarsConfig = {
         'how-to-guides/deployment',
       ],
     },
-    // ─── API REFERENCE ──────────────────────────────────────────────────────
+    // ─── MIGRATION ──────────────────────────────────────────────────────────
     {
       type: 'category',
-      label: 'API reference',
+      label: '🔄 Migration',
+      collapsible: true,
+      collapsed: true,
+      items: [
+        'migration/overview',
+        'migration/changelog',
+      ],
+    },
+    // ─── API REFERENCE ─────────────────────────────────────────────────────
+    {
+      type: 'category',
+      label: '📖 API Reference',
       collapsible: true,
       collapsed: true,
       items: [
@@ -77,22 +88,11 @@ const sidebars: SidebarsConfig = {
         'api-reference/cli',
       ],
     },
-    // ─── MIGRATION ──────────────────────────────────────────────────────────
-    {
-      type: 'category',
-      label: 'Migration',
-      collapsible: true,
-      collapsed: true,
-      items: [
-        'migration/overview',
-        'migration/changelog',
-      ],
-    },
-    // ─── CONTRIBUTING ───────────────────────────────────────────────────────
+    // ─── CONTRIBUTING ──────────────────────────────────────────────────────
     {
       type: 'doc',
       id: 'contributing',
-      label: 'Contributing',
+      label: '🤝 Contributing',
     },
   ],
 };

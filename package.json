@@ -32,6 +32,16 @@
     "@types/react": "^19.0.0",
     "typescript": "~6.0.2"
   },
+  "pnpm": {
+    "overrides": {
+      "@docusaurus/plugin-content-docs": "3.10.1",
+      "@docusaurus/theme-common": "3.10.1"
+    },
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "core-js"
+    ]
+  },
   "browserslist": {
     "production": [
       ">0.5%",
@@ -46,5 +56,6 @@
   },
   "engines": {
     "node": ">=20.0"
-  }
+  },
+  "packageManager": "pnpm@10.32.1"
 }

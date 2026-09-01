@@ -2,7 +2,6 @@
 id: contributing
 title: Contributing
 description: How to contribute to this project.
-sidebar_position: 99
 ---
 
 # Contributing
@@ -13,8 +12,8 @@ Thank you for your interest in contributing!
 
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/your-username/your-repo.git`
-3. Install dependencies: `cd MyDocs && npm install`
-4. Start the dev server: `npm start`
+3. Install dependencies: `pnpm install`
+4. Start the dev server: `pnpm start`
 
 ## Making changes
 

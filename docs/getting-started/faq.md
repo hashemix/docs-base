@@ -2,7 +2,6 @@
 id: faq
 title: FAQ
 description: Frequently asked questions about MyDocs.
-sidebar_position: 4
 ---
 
 # FAQ
@@ -25,17 +24,22 @@ See the [WHITELABEL.md](https://github.com/your-org/your-repo/blob/main/WHITELAB
 
 ## How do versioning snapshots work?
 
-When you're ready to release a new version:
+The template uses a **default-vs-latest** model with one rolling snapshot per major line:
 
 ```bash
-npm run docusaurus docs:version 2.0.0
+pnpm docusaurus docs:version 1.x
 ```
 
-This freezes the current `docs/` folder as `versioned_docs/version-2.0.0/`. The version dropdown in the navbar updates automatically.
+This freezes the current `docs/` folder as `versioned_docs/version-1.x/`. The
+`Version Docs` GitHub Actions workflow (`.github/workflows/docs-version.yml`) does
+the same thing and updates the dropdown label. See the
+[README](https://github.com/your-org/your-repo/blob/main/README.md) for the full
+model, including how a superseded major stays frozen.
 
-## How do I add a custom landing page?
+## How do I customize the landing page?
 
-Edit `src/pages/index.tsx`. The template includes a minimal landing page that redirects to the docs overview.
+Edit `src/pages/index.tsx`. The template ships a marketing homepage (hero, feature
+cards, and a quickstart snippet) that you can rebrand for your project.
 
 ## How do I change the primary color?
 

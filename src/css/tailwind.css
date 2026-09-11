@@ -1,0 +1,16 @@
+/* Tailwind CSS v4 — preflight (reset) intentionally omitted to avoid
+ * conflicts with Docusaurus/Infima styles (headings, links, buttons, etc.).
+ * Only theme variables + utilities are loaded, isolated in cascade layers
+ * so Infima base styles keep winning where they should.
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Map Tailwind's `dark:` variant to Docusaurus' data-theme attribute. */
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme {
+  /* your custom theme values */
+}

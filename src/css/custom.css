@@ -4,9 +4,12 @@
  * WHITE-LABEL: To retheme, change the values in the :root block below.
  * All colors, fonts, and spacing derive from these CSS variables.
  */
-
 /* ─── GOOGLE FONTS ─────────────────────────────────────────────────────────── */
+/* Must stay as the very first @import: CSS requires all @imports to precede
+ * other rules (aside from @charset/@layer), and tailwind.css emits @theme
+ * rules that would otherwise trigger a build warning. */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "./tailwind.css";
 
 /* ─── LIGHT MODE VARIABLES ─────────────────────────────────────────────────── */
 :root {

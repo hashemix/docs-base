@@ -152,6 +152,10 @@ const config: Config = {
         indexBlog: false,
       },
     ],
+    // ─── TAILWIND CSS v4 ──────────────────────────────────────────────────────
+    // Wires @tailwindcss/postcss into Docusaurus' PostCSS pipeline.
+    // (There is no official '@docusaurus/plugin-postcss' package.)
+    './src/plugins/tailwind-config.js',
   ],
 
   themeConfig: {
